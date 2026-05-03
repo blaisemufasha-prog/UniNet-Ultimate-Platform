@@ -1,0 +1,223 @@
+<!DOCTYPE html><html>
+<head>
+    <title>UniNet Ultimate Platform</title><style>
+    body {
+        margin: 0;
+        font-family: Arial;
+        background: #0b0f19;
+        color: white;
+    }
+
+    header {
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        padding: 20px;
+        text-align: center;
+    }
+
+    nav {
+        background: #111827;
+        padding: 10px;
+        text-align: center;
+    }
+
+    nav button {
+        margin: 5px;
+        padding: 10px;
+        border: none;
+        cursor: pointer;
+        background: #1f2937;
+        color: white;
+    }
+
+    section {
+        padding: 20px;
+        text-align: center;
+    }
+
+    .card {
+        background: #1f2937;
+        padding: 15px;
+        margin: 10px;
+        display: inline-block;
+        width: 260px;
+        border-radius: 10px;
+    }
+
+    input, textarea {
+        padding: 10px;
+        margin: 5px;
+        width: 220px;
+    }
+
+    button.action {
+        padding: 10px 15px;
+        background: #00c6ff;
+        border: none;
+        cursor: pointer;
+    }
+
+    .hidden { display: none; }
+
+    .chat-box {
+        background:#111827;
+        padding:10px;
+        height:200px;
+        overflow:auto;
+        margin:10px auto;
+        width:300px;
+    }
+
+    footer{
+        text-align:center;
+        padding:15px;
+        background:#111827;
+        color:gray;
+        margin-top:20px;
+    }
+</style>
+
+</head><body><header>
+    <h1>🎓 UniNet Ultimate Platform</h1>
+    <p>Networking • Cybersecurity • CCNA • Pro Learning System</p>
+</header><!-- LOGIN --><section id="loginSection">
+    <h2>🔐 Student Login</h2>
+    <input id="name" placeholder="Enter full name"><br>
+    <input id="email" placeholder="Enter email"><br>
+    <input id="password" type="password" placeholder="Enter password"><br>
+    <button class="action" onclick="login()">Login</button>
+</section><!-- DASHBOARD --><section id="dashboard" class="hidden"><h2>👋 Welcome <span id="user"></span></h2>
+
+<nav>
+    <button onclick="show('courses')">Courses</button>
+    <button onclick="show('quiz')">Quiz</button>
+    <button onclick="show('admin')">Admin</button>
+    <button onclick="show('chat')">Chat</button>
+    <button onclick="show('certificate')">Certificate</button>
+    <button onclick="logout()">Logout</button>
+</nav>
+
+<!-- COURSES -->
+<div id="courses">
+    <h3>📚 Courses</h3>
+    <div id="courseList"></div>
+    <h4>⬇ Download Notes</h4>
+    <a href="#" download>Networking Basics PDF</a>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="hidden">
+    <h3>🧠 Quiz</h3>
+    <p>What does IP stand for?</p>
+    <button onclick="answer(false)">Internet Provider</button>
+    <button onclick="answer(true)">Internet Protocol</button>
+    <p id="result"></p>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+    <h3>⚙ Admin Panel</h3>
+    <input id="courseTitle" placeholder="Course title"><br>
+    <textarea id="courseDesc" placeholder="Description"></textarea><br>
+    <button class="action" onclick="addCourse()">Add Course</button>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="hidden">
+    <h3>💬 Student Chat</h3>
+    <div class="chat-box" id="chatBox"></div>
+    <input id="chatInput" placeholder="Type message">
+    <button class="action" onclick="sendMsg()">Send</button>
+</div>
+
+<!-- CERTIFICATE -->
+<div id="certificate" class="hidden">
+    <h3>🏆 Get Certificate</h3>
+    <button class="action" onclick="generateCert()">Generate</button>
+    <p id="cert"></p>
+</div>
+
+</section><footer>
+    <p>© 2026 UniNet Platform | Built by Blaise Hadari 🚀</p>
+</footer><script>
+
+let courses = JSON.parse(localStorage.getItem("courses")) || [
+    {title:"Networking Basics", desc:"IP, DNS, Routers"},
+    {title:"Cybersecurity", desc:"Hacking & Protection"}
+];
+
+function login(){
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let password = document.getElementById("password").value;
+
+    if(name=="" || email=="" || password==""){
+        return alert("Please fill all fields");
+    }
+
+    let user = {name,email};
+    localStorage.setItem("user", JSON.stringify(user));
+
+    document.getElementById("user").innerText = name;
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    loadCourses();
+}
+
+function logout(){
+    localStorage.removeItem("user");
+    location.reload();
+}
+
+function show(id){
+    document.querySelectorAll("#dashboard > div").forEach(d=>d.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function loadCourses(){
+    let box = document.getElementById("courseList");
+    box.innerHTML = "";
+    courses.forEach(c=>{
+        box.innerHTML += `<div class='card'><h4>${c.title}</h4><p>${c.desc}</p></div>`;
+    });
+}
+
+function addCourse(){
+    let t = document.getElementById("courseTitle").value;
+    let d = document.getElementById("courseDesc").value;
+
+    courses.push({title:t, desc:d});
+    localStorage.setItem("courses", JSON.stringify(courses));
+    alert("Course added!");
+    loadCourses();
+}
+
+function answer(correct){
+    document.getElementById("result").innerText = correct ? "✅ Correct!" : "❌ Wrong";
+}
+
+function sendMsg(){
+    let msg = document.getElementById("chatInput").value;
+    let box = document.getElementById("chatBox");
+    box.innerHTML += `<p>👤 ${msg}</p>`;
+    document.getElementById("chatInput").value = "";
+}
+
+function generateCert(){
+    let user = JSON.parse(localStorage.getItem("user"));
+    document.getElementById("cert").innerText =
+    "🏆 Certificate awarded to " + user.name + " for completing UniNet Learning.";
+}
+
+window.onload = function(){
+    let user = JSON.parse(localStorage.getItem("user"));
+    if(user){
+        document.getElementById("user").innerText = user.name;
+        document.getElementById("loginSection").classList.add("hidden");
+        document.getElementById("dashboard").classList.remove("hidden");
+        loadCourses();
+    }
+}
+
+</script></body>
+</html>
